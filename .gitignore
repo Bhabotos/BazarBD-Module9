@@ -30,3 +30,16 @@ node_modules/
 
 # Superseded by bake-golden-ami.sh + backend-boot.sh (kept locally only)
 scripts/backend-setup.sh
+
+# Unredacted console screenshots (show account ID + IAM user); only docs/screenshots/redacted/ is for the public repo
+docs/screenshots/T[0-9]-*.jpg
+
+# Original (unredacted) console screenshots: never publish. Only docs/screenshots/redacted/ and docs/screenshots/part-c/ are for the repository.
+docs/screenshots/*.jpg
+docs/screenshots/*.jpeg
+docs/screenshots/*.png
+docs/screenshots/original/
+docs/screenshots/originals/
+docs/screenshots/unredacted/
+# Redacted copy whose "Owner" field still shows the account ID and IAM user: keep out until it is re-redacted
+docs/screenshots/redacted/task3-asg-health-check-configuration-part1-capacity-redacted.png

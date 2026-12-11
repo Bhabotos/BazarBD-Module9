@@ -1,24 +1,22 @@
 # Evidence checklist
 
-Legend: [x] captured and verified, [ ] missing. Text logs in `docs/evidence/` are real command output. Existing PNGs in `docs/screenshots/part-c/` are terminal captures. AWS Console screenshots (suggested filenames below) can only be taken by you.
+Legend: [x] captured and verified, [ ] not available. Text logs in `docs/evidence/` are real command output. Only the redacted console screenshots in `docs/screenshots/redacted/` are published; the terminal captures in `docs/screenshots/part-c/` contain no account ID. What each image shows: `docs/screenshots/SCREENSHOT-INDEX.md`.
 
 | Task | Evidence | Status |
 |---|---|---|
-| 1 Architecture | `docs/architecture.png` | [x] |
-| 2 Golden AMI | `docs/evidence/task2-golden-ami-test.txt` (AMI available, LT v5, test instance health) | [x] |
-| 2 | Console: EC2 -> AMIs `BazarBD-Golden-AMI-v1` available -> `task-02-golden-ami.png` | [ ] |
-| 3 LT/ASG/TG/policy | `task-5-asg-baseline.png`, `task-5-cpu-target-tracking-policy.png`, `api-health-check-crud.png` | [x] |
-| 3 | Console: ASG (2 AZs, ELB health, min2/max6), Target group all healthy -> `task-03-asg.png` | [ ] |
-| 4 Self-healing | `docs/evidence/task4-self-healing.txt` (one failed ALB sample at t+12 s, replacement healthy at 169 s) | [x] |
-| 4 | Console: ASG Activity history -> `task-04-self-healing.png` | [ ] |
-| 5 k6 | `task-5-k6-smoke-test.png`, `-10-vus`, `-25-vus`, `-50-vus` | [x] |
-| 5 Scale-out | `docs/evidence/task5-scale-out.txt`: 2 -> 3 -> 4 -> 6, final Desired 6 / InService 6 / 6 targets healthy | [x] |
-| 5 Scale-out | Console: ASG Activity history with the 04:55-05:01Z launches, `AlarmHigh` ALARM, CPU graph -> `task-05-scale-out.png` (do this while history is still shown; it is also in the CLI output) | [ ] |
-| 5 Scale-in | Not observed. Only the 2026-12-10 manual 2->3 then automatic `AlarmLow` 3->2 exists (see `task5-scale-out.txt`) | [ ] NOT OBSERVED |
-| 6 CodePipeline/CodeDeploy | Pipeline run and deployment success | [ ] BLOCKED: CodeDeploy not activated |
-| 7 Zero downtime | Request loop with status + version across a v1 -> v2 deploy | [ ] BLOCKED (needs 6) |
-| 8 New instance revision | New instance reports latest version; CodeDeploy event | [ ] BLOCKED (needs 6) |
-| 9 Terraform | fmt/validate pass; plan = 12 add, 0 change, 0 destroy (CI/CD only) | [x] code and plan; apply of CI/CD pending |
-| 9 | Console or terminal capture of `terraform plan` -> `task-09-terraform.png` | [ ] |
-| Cleanup | `terraform destroy` output + verification commands -> `cleanup-destroyed.png` | [ ] after approval |
-| Docs | `README.md`, `docs/report.md` (Parts A, B, Tasks 1-9, reflection), cleanup inventory | [x] |
+| 1 Architecture | `docs/architecture.png` | [x] Completed |
+| 2 Golden AMI | `redacted/T2-01`, `redacted/T2-02` (AMI ID, name, Available, created 10:27 GMT+6); text log `docs/evidence/task2-golden-ami-test.txt` (test instance, no-secret proof) | [x] Completed |
+| 3 Launch template, ASG, target group, scaling policy | `redacted/task3-launch-template-v5-golden-ami-redacted.png`, `redacted/task3-asg-health-check-configuration-redacted.png`, `redacted/task3-asg-attached-target-group-redacted.png`, `redacted/T3-01` to `T3-05`, `redacted/task3-target-group-health-check-config-redacted.png`; CLI log `docs/evidence/t3-launch-template-asg-cli.txt`; policy: `part-c/task-5-cpu-target-tracking-policy.png` | [x] Completed |
+| 4 Self-healing | `redacted/T4-01`, `redacted/T4-02`; log `docs/evidence/task4-self-healing.txt` (one failed ALB sample at t+12 s, replacement healthy at 169 s) | [x] Completed |
+| 5 k6 load test | `part-c/task-5-k6-smoke-test.png`, `-10-vus`, `-25-vus`, `-50-vus` (0% failed) | [x] Completed |
+| 5 Scale-out 2->3->4->6 | `redacted/T5-01`, `T5-02`, `T5-07`, `T5-08`, `T5-09`; log `docs/evidence/task5-scale-out.txt` | [x] Completed |
+| 5 Scale-in 6->5->4->3->2 | `redacted/T5-03` to `T5-06`, `T5-10`, `T5-11`; addendum in `task5-scale-out.txt` (found in the ASG history after live monitoring had stopped, not in the minute log) | [x] Completed (documented from AWS history) |
+| 6 CodePipeline / CodeDeploy | none; CodeDeploy `SubscriptionRequiredException`, CodePipeline `AccessDeniedException` (`docs/codedeploy-access-check.md`) | [ ] Blocked |
+| 7 Zero-downtime v1 -> v2 | none | [ ] Not tested (needs Task 6) |
+| 8 New instance gets latest revision | none | [ ] Not tested (needs Task 6) |
+| 9 Terraform | `redacted/T9-terraform-plan.png` (end of `terraform plan`: 12 to add, 0 to change, 0 to destroy); log `docs/evidence/t9-terraform-validate-plan.txt` (`fmt -check` exit 0, `validate` success, `plan`) | [x] fmt, validate and plan completed; **apply not executed** |
+| Database outage and recovery | `docs/evidence/db-outage-recovery-2026-12-11.txt` (snapshot, reboot, MySQL recovery, ALB 200, 2/2 healthy; cause is probable, not proven); outage-time capture `redacted/task3-target-group-targets-current-unhealthy-redacted.png` | [x] Documented |
+| Documentation | `README.md`, `docs/report.md`, `docs/Final_Submission_Report.md` and `.pdf`, `docs/screenshots/SCREENSHOT-INDEX.md`, `docs/cleanup-inventory.md` | [x] |
+| Cleanup | `terraform destroy` output and verification commands | [ ] Not done (needs explicit approval) |
+
+Known gaps: no screenshots for Tasks 6-8 (blocked); no screenshot of the terminated Task 2 test instance (text log only); `redacted/task3-asg-health-check-configuration-part1-capacity-redacted.png` still shows the account ID and is excluded from git; the Final Report PDF and Part A/B PDF were verified by measuring text and image positions, not by viewing rendered pages.

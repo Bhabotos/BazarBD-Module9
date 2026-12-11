@@ -30,3 +30,9 @@ BOOT COMPLETE
 []
 -rw-r----- 1 root bazarbd 189 Dec 11 04:40 /etc/bazarbd/backend.env
 
+
+--- ADDENDUM (2026-12-11, transcribed from the interactive session; not a saved raw log) ---
+Evidence that no secret is baked into the AMI:
+ 1. Before the AMI was created, the builder instance i-0ca73ccad1f519863 was checked over SSM: 'ls -l /etc/bazarbd/' showed "total 0" (no backend.env), and the bake log ended with "BAKE COMPLETE".
+ 2. The AMI creation time is 2026-12-11T04:27:14Z; on the test instance launched from it, /etc/bazarbd/backend.env has the timestamp Dec 11 04:40 - i.e. it was written at boot by backend-boot.sh, 13 minutes AFTER the image was made, so it was not part of the image.
+ 3. Scan of the original live instance i-00a9eb2edeb631f90 (not used for the AMI): the only secret was /etc/bazarbd/backend.env; no copy of the DB password in cloud-init logs, syslog, journal, user-data or shell history. That is why a clean builder was used instead.

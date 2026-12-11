@@ -64,3 +64,29 @@ Note: the load was a synthetic SSM busy-loop (2 workers/instance on the 2 origin
   18:09:59Z "a user request explicitly set group desired capacity changing the desired capacity from 2 to 3"   (MANUAL scale-out, not load-driven)
   18:15:18Z "a monitor alarm TargetTracking-BazarBD-Backend-ASG-AlarmLow-e90db09e-... in state ALARM triggered policy BazarBD-CPU-Target-Tracking changing the desired capacity from 3 to 2"  (AUTOMATIC scale-in by policy)
 This shows the AlarmLow -> scale-in path works, but it is NOT a scale-in that followed a load-driven scale-out.
+
+=======================================================================================
+ADDENDUM 2026-12-11 (written at ~11:55 local, UTC+6) - SCALE-IN WAS OBSERVED AFTER MONITORING STOPPED
+This addendum SUPERSEDES the statements above that scale-in "was not observed" / "not yet observed".
+Those statements were correct at the time (11:17-11:21). Monitoring was stopped at ~11:21; the scale-in began at 05:26:04Z (11:26:04 local),
+about five minutes later, so it was NOT captured by the minute-by-minute log. It was found afterwards, read-only, in the ASG activity history
+and the CloudWatch alarm history. Nothing was terminated or modified by hand (the user-facing rule for this test was: no manual capacity changes).
+
+Source 1 - aws autoscaling describe-scaling-activities (cause text copied from the CLI output):
+  05:26:04Z AlarmLow (TargetTracking-BazarBD-Backend-ASG-AlarmLow-e90db09e-...) in state ALARM triggered policy BazarBD-CPU-Target-Tracking: desired 6 -> 5; i-0afe26e9387d24ce5 selected for termination (activity start 05:26:12Z)
+  05:27:04Z same alarm/policy: desired 5 -> 4; i-07cd797a2b50f48ec terminated (activity start 05:27:10Z)
+  05:27:50Z same alarm/policy: desired 4 -> 3; i-00fd3175d7a772f39 terminated (activity start 05:27:59Z)
+  05:30:15Z same alarm/policy: desired 3 -> 2; i-0fc3f11a8bd425f3c terminated (activity start 05:30:21Z)
+Source 2 - aws cloudwatch describe-alarm-history (AlarmLow): "2026-12-11T11:26:04+06:00 Alarm updated from OK to ALARM"
+Source 3 - AWS/AutoScaling GroupDesiredCapacity (5-min averages, local): 10:50 2.0 | 10:55 3.4 | 11:00 5.2 | 11:05 6.0 | 11:10 6.0 | 11:15 6.0 | 11:20 6.0 | 11:25 4.6 | 11:30 2.2 | 11:35 2.0 ... 11:50 2.0
+Snapshot at 11:54:47 local: ASG min=2 desired=2 max=6, total=2, inservice=2; target group bazarbd-backend-tg = 2 healthy;
+  surviving instances i-09f6b21aab8292d1a (ap-south-1a) and i-0b655d883a5af230d (ap-south-1b); AlarmHigh=OK, AlarmLow=ALARM (state since 11:26:04).
+  ALB /api/health = {"status":"ok","database":"connected"}.
+Timeline summary: burn started 10:52 -> scale-out 2->3->4->6 (10:55-11:01) -> workload ended by ~11:10 (timeout) -> scale-in 6->5->4->3->2 (11:26-11:30), roughly 16 minutes after the load ended.
+Limitation: because live monitoring had stopped, the shrink is documented from AWS-side history (activities, alarm history, metric), not from the local minute log.
+
+Note on lines 48-52 above: a bounded watch (approved window 15 min) was started at 11:18:49 and was interrupted after ~2 minutes; its "latest activity" column printed
+"System.Object[]" because of a scripting formatting bug. Those lines are kept unedited as originally recorded.
+
+Live app check (2026-12-11 ~11:57): GET /api/version through the ALB returns HTTP 404 {"error":"route not found"}.
+The running instances use the Golden AMI that contains the OLD application artifact (no /api/version). The v1/v2 version endpoint exists only in the repository (backend/server.js).

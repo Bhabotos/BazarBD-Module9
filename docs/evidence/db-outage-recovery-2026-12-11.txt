@@ -1,0 +1,73 @@
+DATABASE OUTAGE AND RECOVERY - 2026-12-11
+=========================================
+Compiled from the read-only checks and the two authorised changes performed during the incident. Times are local (UTC+6) unless marked Z (UTC).
+This is a written record of command results seen in the session, not a raw log dump and not a screenshot. The AWS account ID is not included.
+Sections are split into CONFIRMED FACTS (directly observed) and PROBABLE CAUSE (an inference that is not fully proven).
+
+------------------------------------------------------------
+1. CONFIRMED FACTS
+------------------------------------------------------------
+Resources
+  Database instance : i-073df59bb313abad7 (BazarBD-Database-EC2), t3.micro (1 GiB RAM, 2 vCPU), ap-south-1a, 10.0.21.172
+  Its only EBS volume: vol-0cc967dfa6dbfc9ce (20 GB gp3, encrypted, /dev/sda1)
+
+Symptoms (before recovery)
+  ~12:21  DB host CPU rose from about 1% to about 100% and stayed there (5-minute CloudWatch points: 62%, 100%, 99.8%, 100%).
+  ~12:21  EBS reads on the DB host jumped from ~0 to ~290,000-450,000 operations and 21-39 GB per 5 minutes (about 130 MB/s); writes stayed almost zero.
+          Volume queue length rose to ~1.7 and volume idle time fell to ~0%. Network traffic stayed tiny and flat.
+  All EC2 status checks stayed OK (instance and system). No hardware or network fault.
+  ALB request counts stayed at a few requests per 5 minutes: this was not an external traffic flood.
+  12:28   ASG replaced an unhealthy backend (i-09f6b21aab8292d1a -> i-0f8a8427aae4c15ef).
+  12:32   ALB /api/health returned HTTP 503 {"status":"error","database":"unreachable"}; both targets unhealthy (Target.ResponseCodeMismatch, HTTP 503).
+  12:42   From a healthy backend, TCP connect to 10.0.21.172:3306 -> "Connection refused" (nothing listening); backend log: "Health check failed: ECONNREFUSED".
+  Security groups were checked and unchanged: the database SG allowed 3306 from the backend SG.
+  A read-only SSM diagnostic sent to the DB host at 12:32:45 stayed Pending/"Delayed" for 10+ minutes (host starved).
+
+OOM kills (EC2 serial console log of the DB host)
+  "Out of memory: Killed process ... (mysqld)" four times, at kernel uptimes 48331 s, 48432 s, 48474 s and 48868 s (about 12:26 to 12:35 local);
+  mysqld resident memory at the kills was about 405-444 MB (total-vm 1.1-1.9 GB).
+
+Authorised actions performed (only these)
+  1. EBS snapshot : snap-0a931feb4b1c9dcd0   source volume vol-0cc967dfa6dbfc9ce   name BazarBD-DB-Recovery-2026-12-11
+       tags Project=BazarBD, SourceInstance=i-073df59bb313abad7, SourceVolume=vol-0cc967dfa6dbfc9ce, Purpose=pre-reboot-recovery-backup
+       started 12:46:32, completed 12:56:04 (100%, encrypted, 20 GB). Verified completed and tied to the correct volume BEFORE the reboot.
+  2. EC2 reboot   : reboot-instances issued 12:56:26 on i-073df59bb313abad7 (reboot only; launch time unchanged 2026-12-10T17:00:28Z, no stop/start).
+  Nothing else was changed: no stop/start, no instance-type change, no security group, MySQL configuration, Terraform apply/destroy, backend or ALB change, database write or snapshot deletion.
+
+Recovery (verified after the reboot)
+  12:57   Instance running, EC2 status checks ok/ok.
+  12:57   mysql.service active since 06:57:29Z (12:57:29 local), NRestarts=0.
+          MySQL error log: InnoDB initialization ended, "XA crash recovery finished", "ready for connections ... port: 3306" (mysqld 8.4.13).
+  12:57   ss shows LISTEN on 0.0.0.0:3306. Zero OOM kills since the reboot.
+  12:57:52 ALB /api/health -> HTTP 200. Later checks: five consecutive 200s and three more at 13:05, all {"status":"ok","database":"connected"}; GET /api/tasks -> [] (HTTP 200).
+  12:58   Both then-current backends (i-087d251c79e791e5a, i-0f8a8427aae4c15ef): TCP 3306 OK and /api/health {"status":"ok","database":"connected"} HTTP 200.
+  13:04   Target group bazarbd-backend-tg: 2 targets, both healthy (i-047fac08da572cdf8, i-087d251c79e791e5a); the old targets had drained out.
+  13:04   ASG BazarBD-Backend-ASG: min 2 / desired 2 / max 6, 2 InService and Healthy, one per zone
+          (i-047fac08da572cdf8 in ap-south-1a, i-087d251c79e791e5a in ap-south-1b). The ASG replaced the unhealthy instances itself; no manual action.
+  DB CPU (5-minute averages): 12:35 99.8% | 12:40 100.0% | 12:45 84.0% | 12:50 80.3% | 12:55 45.3% (includes the pre-reboot minutes) | 13:00 1.07% (max 1.22%).
+  DB EBS read operations per 5 min: 513,493 (12:45) | 517,309 (12:50) | 334,926 (12:55) | 682 (13:00).
+  dpkg --audit clean; no failed systemd units; no apt/dpkg process running after the reboot.
+  Database content: GET /api/tasks returned [] before and after (the table is empty), so no application data was at stake.
+
+------------------------------------------------------------
+2. PROBABLE ROOT CAUSE (inference, not fully proven)
+------------------------------------------------------------
+  Evidence that supports it:
+   - The FIRST OOM-killer invocation in the persisted kernel log was triggered by "localedef" at 06:26:04Z (12:26 local), a tool that runs during package upgrades.
+   - Ubuntu's apt-daily-upgrade.service had started at 06:25:43Z; apt history shows "unattended-upgrade" upgrading packages at 06:26:30Z (and again at 06:54:33Z).
+   - The host has only 1 GiB RAM and mysqld alone holds about 440-455 MB; MySQL has no explicit memory settings in /etc/mysql (defaults).
+   - The metric pattern (100% CPU, huge read volume, almost no writes, no network change) fits memory thrashing.
+  Why it is only "probable":
+   - I could not obtain the per-process memory table at the moment of the first OOM, so I cannot prove the upgrade was the largest consumer or that nothing else contributed.
+   - The CloudWatch spike is bucketed in 5-minute points (12:21-12:26), so its exact start relative to 06:25:43Z cannot be fixed to the minute.
+  Best summary: on a 1 GiB host, the daily automatic upgrade run probably pushed memory over the limit while mysqld was already large; the OOM killer then repeatedly killed mysqld.
+
+------------------------------------------------------------
+3. REMAINING RISK (confirmed state, forward-looking)
+------------------------------------------------------------
+  - Memory is still tight after the reboot: total 909 MB, used ~736 MB, available ~173 MB; mysqld RSS ~454 MB.
+  - The next automatic upgrade run is scheduled (systemd timer): apt-daily-upgrade.timer NEXT = Sat 2026-12-12 06:42:41 UTC (12:42 local), about 23 hours after the check.
+    The same event could recur. Nothing has been changed to prevent it (instance type, MySQL settings and the upgrade schedule were deliberately left untouched).
+  - Options (not performed, need approval): larger instance type (e.g. t3.small, 2 GiB), reduce MySQL memory use, add swap, pause automatic upgrades, or finish the assignment cleanup first.
+  - Snapshot snap-0a931feb4b1c9dcd0 is a manually created, billable resource outside Terraform; `terraform destroy` will not delete it (see docs/cleanup-inventory.md).
+  - The first read-only SSM diagnostic (sent 12:32:45) was left InProgress/Pending; its outcome was not checked after the reboot and is not used as evidence.

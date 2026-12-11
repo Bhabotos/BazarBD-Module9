@@ -1,0 +1,374 @@
+﻿T9 - Terraform fmt / validate / plan (captured 2026-12-11 12:26:28 local, UTC+6)
+Working directory: terraform/   Terraform: Terraform v1.17.1
+Real command output, saved verbatim except the AWS account ID, which is replaced by <ACCOUNT_ID>. This is a text log, not a window screenshot.
+No apply or destroy was run. Plan run with -lock=false, no -out file.
+
+PS> terraform fmt -check -recursive
+
+[exit code: 0]
+
+PS> terraform validate
+Success! The configuration is valid.
+[exit code: 0]
+
+PS> terraform plan -lock=false
+data.aws_caller_identity.current: Reading...
+data.aws_ami.ubuntu_2404: Reading...
+aws_vpc.main: Refreshing state... [id=vpc-079cf2da50bbbbe6a]
+data.aws_caller_identity.current: Read complete after 0s [id=<ACCOUNT_ID>]
+aws_iam_role_policy.bazarbd_ssm_parameter: Refreshing state... [id=BazarBD-EC2-Role:BazarBD-Read-Database-Password]
+data.aws_ami.ubuntu_2404: Read complete after 1s [id=ami-0105dbe9500d512b5]
+aws_internet_gateway.main: Refreshing state... [id=igw-03c971ff7b743fcff]
+aws_subnet.app_private_b: Refreshing state... [id=subnet-0f64c10ea3171a5be]
+aws_subnet.db_private_a: Refreshing state... [id=subnet-0f5db6fd1ee8b099e]
+aws_subnet.public_b: Refreshing state... [id=subnet-03b960ef3d5487f05]
+aws_subnet.app_private_a: Refreshing state... [id=subnet-021e98745556aba25]
+aws_subnet.db_private_b: Refreshing state... [id=subnet-07875eae7f7514df1]
+aws_subnet.public_a: Refreshing state... [id=subnet-0df8ec610e43f86c6]
+aws_security_group.alb: Refreshing state... [id=sg-087d2ccce5384c259]
+aws_lb_target_group.backend: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-south-1:<ACCOUNT_ID>:targetgroup/bazarbd-backend-tg/263625745b032d21]
+aws_eip.nat: Refreshing state... [id=eipalloc-04d0d2dde2bfad50a]
+aws_route_table.public: Refreshing state... [id=rtb-013022446341b2217]
+aws_security_group.backend: Refreshing state... [id=sg-093ca8705c3450792]
+aws_lb.main: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-south-1:<ACCOUNT_ID>:loadbalancer/app/bazarbd-alb/dfbbcc80e21e7f33]
+aws_route_table_association.public_a: Refreshing state... [id=rtbassoc-09a2725a7402cd1a8]
+aws_route_table_association.public_b: Refreshing state... [id=rtbassoc-0a8009251730ac9e2]
+aws_security_group.database: Refreshing state... [id=sg-0d937efdcf8b2ed2a]
+aws_instance.golden_builder: Refreshing state... [id=i-0ca73ccad1f519863]
+aws_nat_gateway.main: Refreshing state... [id=nat-0e84903a715e46f56]
+aws_instance.database: Refreshing state... [id=i-073df59bb313abad7]
+aws_route_table.private: Refreshing state... [id=rtb-059dde1b853283a1b]
+aws_route_table_association.app_private_b: Refreshing state... [id=rtbassoc-02042823256eebbc2]
+aws_route_table_association.db_private_b: Refreshing state... [id=rtbassoc-06c2b3a567382110c]
+aws_route_table_association.app_private_a: Refreshing state... [id=rtbassoc-08e2da10821bd5f60]
+aws_route_table_association.db_private_a: Refreshing state... [id=rtbassoc-02e35adbaf7e604a0]
+aws_lb_listener.http: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-south-1:<ACCOUNT_ID>:listener/app/bazarbd-alb/dfbbcc80e21e7f33/1c911f6f9063e0fe]
+aws_ami_from_instance.golden: Refreshing state... [id=ami-091252418b89d269b]
+aws_launch_template.backend: Refreshing state... [id=lt-065c615bc608e48ef]
+aws_autoscaling_group.backend: Refreshing state... [id=BazarBD-Backend-ASG]
+aws_autoscaling_policy.cpu_target_tracking: Refreshing state... [id=BazarBD-CPU-Target-Tracking]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_codedeploy_app.backend will be created
+  + resource "aws_codedeploy_app" "backend" {
+      + application_id      = (known after apply)
+      + arn                 = (known after apply)
+      + compute_platform    = "Server"
+      + github_account_name = (known after apply)
+      + id                  = (known after apply)
+      + linked_to_github    = (known after apply)
+      + name                = "BazarBD-Backend"
+      + region              = "ap-south-1"
+      + tags                = {
+          + "Project" = "BazarBD"
+        }
+      + tags_all            = {
+          + "Project" = "BazarBD"
+        }
+    }
+
+  # aws_codedeploy_deployment_group.backend will be created
+  + resource "aws_codedeploy_deployment_group" "backend" {
+      + app_name                    = "BazarBD-Backend"
+      + arn                         = (known after apply)
+      + autoscaling_groups          = [
+          + "BazarBD-Backend-ASG",
+        ]
+      + compute_platform            = (known after apply)
+      + deployment_config_name      = "CodeDeployDefault.OneAtATime"
+      + deployment_group_id         = (known after apply)
+      + deployment_group_name       = "BazarBD-Backend-DG"
+      + id                          = (known after apply)
+      + outdated_instances_strategy = "UPDATE"
+      + region                      = "ap-south-1"
+      + service_role_arn            = (known after apply)
+      + tags                        = {
+          + "Project" = "BazarBD"
+        }
+      + tags_all                    = {
+          + "Project" = "BazarBD"
+        }
+      + termination_hook_enabled    = false
+
+      + auto_rollback_configuration {
+          + enabled = true
+          + events  = [
+              + "DEPLOYMENT_FAILURE",
+            ]
+        }
+
+      + blue_green_deployment_config (known after apply)
+
+      + deployment_style {
+          + deployment_option = "WITH_TRAFFIC_CONTROL"
+          + deployment_type   = "IN_PLACE"
+        }
+
+      + load_balancer_info {
+          + target_group_info {
+              + name = "bazarbd-backend-tg"
+            }
+        }
+    }
+
+  # aws_codepipeline.backend will be created
+  + resource "aws_codepipeline" "backend" {
+      + arn            = (known after apply)
+      + execution_mode = "SUPERSEDED"
+      + id             = (known after apply)
+      + name           = "BazarBD-Backend-Pipeline"
+      + pipeline_type  = "V2"
+      + region         = "ap-south-1"
+      + role_arn       = (known after apply)
+      + tags           = {
+          + "Project" = "BazarBD"
+        }
+      + tags_all       = {
+          + "Project" = "BazarBD"
+        }
+      + trigger_all    = (known after apply)
+
+      + artifact_store {
+          + location = "bazarbd-pipeline-artifacts-<ACCOUNT_ID>-ap-south-1"
+          + type     = "S3"
+            # (1 unchanged attribute hidden)
+        }
+
+      + stage {
+          + name = "Source"
+
+          + action {
+              + category         = "Source"
+              + configuration    = (known after apply)
+              + name             = "GitHub-Source"
+              + output_artifacts = [
+                  + "source_output",
+                ]
+              + owner            = "AWS"
+              + provider         = "CodeStarSourceConnection"
+              + region           = (known after apply)
+              + run_order        = (known after apply)
+              + version          = "1"
+            }
+        }
+      + stage {
+          + name = "Deploy"
+
+          + action {
+              + category        = "Deploy"
+              + configuration   = {
+                  + "ApplicationName"     = "BazarBD-Backend"
+                  + "DeploymentGroupName" = "BazarBD-Backend-DG"
+                }
+              + input_artifacts = [
+                  + "source_output",
+                ]
+              + name            = "CodeDeploy-Backend-ASG"
+              + owner           = "AWS"
+              + provider        = "CodeDeploy"
+              + region          = (known after apply)
+              + run_order       = (known after apply)
+              + version         = "1"
+            }
+        }
+    }
+
+  # aws_codestarconnections_connection.github will be created
+  + resource "aws_codestarconnections_connection" "github" {
+      + arn               = (known after apply)
+      + connection_status = (known after apply)
+      + id                = (known after apply)
+      + name              = "BazarBD-GitHub"
+      + provider_type     = "GitHub"
+      + region            = "ap-south-1"
+      + tags              = {
+          + "Project" = "BazarBD"
+        }
+      + tags_all          = {
+          + "Project" = "BazarBD"
+        }
+    }
+
+  # aws_iam_role.codedeploy will be created
+  + resource "aws_iam_role" "codedeploy" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "codedeploy.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "BazarBD-CodeDeploy-Service-Role"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags                  = {
+          + "Project" = "BazarBD"
+        }
+      + tags_all              = {
+          + "Project" = "BazarBD"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # aws_iam_role.codepipeline will be created
+  + resource "aws_iam_role" "codepipeline" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "codepipeline.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "BazarBD-CodePipeline-Role"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags                  = {
+          + "Project" = "BazarBD"
+        }
+      + tags_all              = {
+          + "Project" = "BazarBD"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # aws_iam_role_policy.codepipeline will be created
+  + resource "aws_iam_role_policy" "codepipeline" {
+      + id          = (known after apply)
+      + name        = "BazarBD-CodePipeline-Policy"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # aws_iam_role_policy.ec2_read_pipeline_artifacts will be created
+  + resource "aws_iam_role_policy" "ec2_read_pipeline_artifacts" {
+      + id          = (known after apply)
+      + name        = "BazarBD-Read-Pipeline-Artifacts"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = "BazarBD-EC2-Role"
+    }
+
+  # aws_iam_role_policy_attachment.codedeploy will be created
+  + resource "aws_iam_role_policy_attachment" "codedeploy" {
+      + id         = (known after apply)
+      + policy_arn = "arn:aws:iam::aws:policy/service-role/AWSCodeDeployRole"
+      + role       = "BazarBD-CodeDeploy-Service-Role"
+    }
+
+  # aws_s3_bucket.pipeline_artifacts will be created
+  + resource "aws_s3_bucket" "pipeline_artifacts" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "bazarbd-pipeline-artifacts-<ACCOUNT_ID>-ap-south-1"
+      + bucket_domain_name          = (known after apply)
+      + bucket_namespace            = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_region               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = true
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "ap-south-1"
+      + request_payer               = (known after apply)
+      + tags                        = {
+          + "Project" = "BazarBD"
+        }
+      + tags_all                    = {
+          + "Project" = "BazarBD"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # aws_s3_bucket_public_access_block.pipeline_artifacts will be created
+  + resource "aws_s3_bucket_public_access_block" "pipeline_artifacts" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "ap-south-1"
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.pipeline_artifacts will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "pipeline_artifacts" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "ap-south-1"
+
+      + rule {
+          + blocked_encryption_types = (known after apply)
+          + bucket_key_enabled       = (known after apply)
+
+          + apply_server_side_encryption_by_default {
+              + kms_master_key_id = (known after apply)
+              + sse_algorithm     = "AES256"
+            }
+        }
+    }
+
+Plan: 12 to add, 0 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+[exit code: 0]

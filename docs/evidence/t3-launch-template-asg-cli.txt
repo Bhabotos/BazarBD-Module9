@@ -1,0 +1,88 @@
+﻿T3 - Launch template and ASG configuration read through the AWS CLI (read-only), captured 2026-12-11 12:26:51 local (UTC+6)
+This is CLI output, NOT an AWS Console screenshot. The AWS account ID is replaced by <ACCOUNT_ID>.
+
+PS> aws ec2 describe-launch-template-versions --launch-template-id lt-065c615bc608e48ef --versions 5 ...
+{
+    "TemplateName": "BazarBD-Backend-9c146fca9af15fba3c64447c98",
+    "Version": 5,
+    "Default": false,
+    "Created": "2026-12-11T04:38:36+00:00",
+    "ImageId": "ami-091252418b89d269b",
+    "InstanceType": "t3.micro",
+    "IamInstanceProfile": "BazarBD-EC2-Role",
+    "IMDS": "required",
+    "SecurityGroups": [
+        "sg-093ca8705c3450792"
+    ]
+}
+
+PS> aws ec2 describe-launch-template-versions --launch-template-id lt-065c615bc608e48ef --query LaunchTemplateVersions[].VersionNumber
+5	4	3	2	1
+
+PS> aws ec2 describe-images --image-ids ami-091252418b89d269b ...
+{
+    "ImageId": "ami-091252418b89d269b",
+    "Name": "BazarBD-Golden-AMI-v1",
+    "State": "available",
+    "Created": "2026-12-11T04:27:14.000Z",
+    "Snapshot": "snap-0f806e70ecee9c053"
+}
+
+PS> aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names BazarBD-Backend-ASG ...
+{
+    "Name": "BazarBD-Backend-ASG",
+    "Min": 2,
+    "Desired": 2,
+    "Max": 6,
+    "HealthCheckType": "ELB",
+    "HealthCheckGracePeriod": 900,
+    "AZs": [
+        "ap-south-1b",
+        "ap-south-1a"
+    ],
+    "LaunchTemplate": {
+        "LaunchTemplateId": "lt-065c615bc608e48ef",
+        "LaunchTemplateName": "BazarBD-Backend-9c146fca9af15fba3c64447c98",
+        "Version": "$Latest"
+    },
+    "TargetGroupARNs": [
+        "arn:aws:elasticloadbalancing:ap-south-1:<ACCOUNT_ID>:targetgroup/bazarbd-backend-tg/263625745b032d21"
+    ],
+    "Subnets": "subnet-021e98745556aba25,subnet-0f64c10ea3171a5be",
+    "Instances": [
+        {
+            "Id": "i-09f6b21aab8292d1a",
+            "State": "InService",
+            "Health": "Healthy",
+            "AZ": "ap-south-1a"
+        },
+        {
+            "Id": "i-0b655d883a5af230d",
+            "State": "InService",
+            "Health": "Healthy",
+            "AZ": "ap-south-1b"
+        }
+    ]
+}
+
+PS> aws elbv2 describe-target-groups --names bazarbd-backend-tg ...
+{
+    "Name": "bazarbd-backend-tg",
+    "Port": 3000,
+    "Protocol": "HTTP",
+    "HealthCheckPath": "/api/health",
+    "Matcher": "200",
+    "LoadBalancerArns": [
+        "arn:aws:elasticloadbalancing:ap-south-1:<ACCOUNT_ID>:loadbalancer/app/bazarbd-alb/dfbbcc80e21e7f33"
+    ]
+}
+
+PS> aws autoscaling describe-policies --auto-scaling-group-name BazarBD-Backend-ASG ...
+[
+    {
+        "Name": "BazarBD-CPU-Target-Tracking",
+        "Type": "TargetTrackingScaling",
+        "Metric": "ASGAverageCPUUtilization",
+        "Target": 50.0
+    }
+]

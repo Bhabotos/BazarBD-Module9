@@ -1,0 +1,32 @@
+# Terraform state, plans, caches
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!terraform.tfvars.example
+crash.log
+
+# Diagnostic / SSM param dumps and local helper JSON
+terraform/*.json
+!terraform/.terraform.lock.hcl
+
+# Build artifacts and backups
+terraform/backend-deployment.zip
+*.zip
+*.backup
+scripts/*-old.sh
+
+# Secrets / env
+.env
+*.pem
+*.key
+
+# Duplicate source copies (app-source is the live app)
+app/
+aws-3tier-todo-app-main/
+app-source/
+node_modules/
+
+# Superseded by bake-golden-ami.sh + backend-boot.sh (kept locally only)
+scripts/backend-setup.sh

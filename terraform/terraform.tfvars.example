@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (git-ignored) only if you need to override a default.
+# Every variable has a default, so this file is optional. Never put secrets here:
+# the DB password is read from SSM Parameter Store, not from Terraform variables.
+#
+# aws_region         = "ap-south-1"
+# project_name       = "BazarBD"
+# vpc_cidr           = "10.0.0.0/16"
+# availability_zones = ["ap-south-1a", "ap-south-1b"]
+# github_repository  = "Bhabotos/BazarBD-Module9"
+# github_branch      = "main"

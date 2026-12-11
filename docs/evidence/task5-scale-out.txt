@@ -1,0 +1,66 @@
+Task 5 - controlled scale-out test
+Start: 2026-12-11T10:51:56 (local, UTC+6)
+Workload: 2 busy-loop workers per instance for 18 min via SSM (timeout-bounded). No infrastructure changes.
+Policy: BazarBD-CPU-Target-Tracking, ASGAverageCPUUtilization target 50%, min2/max6
+
+time | desired | instances(state) | avgCPU(last datapoint)
+10:52:04 | desired=2 | i-09f6b21a:InService i-0afe26e9:InService | cpu=0.17222962285212237
+10:53:06 | desired=2 | i-09f6b21a:InService i-0afe26e9:InService | cpu=13.171144785104635
+10:54:08 | desired=2 | i-09f6b21a:InService i-0afe26e9:InService | cpu=43.673479923899095
+10:55:09 | desired=2 | i-09f6b21a:InService i-0afe26e9:InService | cpu=54.938783939119276
+10:56:11 | desired=3 | i-09f6b21a:InService i-0afe26e9:InService i-0fc3f11a:InService | cpu=99.98584226408396
+10:57:13 | desired=4 | i-00fd3175:InService i-09f6b21a:InService i-0afe26e9:InService i-0fc3f11a:InService | cpu=99.99250478457503
+10:58:16 | desired=4 | i-00fd3175:InService i-09f6b21a:InService i-0afe26e9:InService i-0fc3f11a:InService | cpu=99.9936185700717
+10:59:20 | desired=4 | i-00fd3175:InService i-09f6b21a:InService i-0afe26e9:InService i-0fc3f11a:InService | cpu=99.99500575382031
+11:00:21 | desired=4 | i-00fd3175:InService i-09f6b21a:InService i-0afe26e9:InService i-0fc3f11a:InService | cpu=99.99500303393128
+11:01:23 | desired=4 | i-00fd3175:InService i-09f6b21a:InService i-0afe26e9:InService i-0fc3f11a:InService | cpu=99.99583781381236
+11:02:25 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=80.06800104608087
+11:03:27 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=75.06412471674335
+11:04:28 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=66.73776746580003
+11:05:30 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=66.73421429832712
+11:06:32 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=40.10766445606266
+11:07:33 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=40.11776352807475
+11:08:35 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=40.12310081945522
+11:09:36 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=40.11759289650636
+11:10:40 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=43.58701992067111
+11:11:42 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=6.221384815990003
+11:12:44 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=3.801194519461376
+11:13:45 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=2.7639609237649534
+11:14:47 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=2.1886224263886933
+11:15:49 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=1.9855903526522338
+11:16:50 | desired=6 | i-00fd3175:InService i-07cd797a:InService i-09f6b21a:InService i-0afe26e9:InService i-0b655d88:InService i-0fc3f11a:InService | cpu=0.17134686082228406
+
+--- Monitor loop stopped manually at ~11:17 (it was bounded to 40 min); minute-by-minute lines above end where it was stopped. ---
+--- One-time snapshot 2026-12-11T11:17:29 local (UTC+6) = 05:17Z ---
+Workload status: EXPIRED. SSM check on all 6 instances: 0 busy-loop processes, 0 timeout processes, load average ~0.
+Scale-out ACTUALLY OBSERVED (ASG activity history, cause = alarm):
+  04:55:32Z AlarmHigh in ALARM -> policy BazarBD-CPU-Target-Tracking: desired 2 -> 3 (launched i-0fc3f11a8bd425f3c)
+  04:56:32Z AlarmHigh in ALARM -> desired 3 -> 4 (launched i-00fd3175d7a772f39)
+  05:01:42Z desired 4 -> 6 (launched i-07cd797a2b50f48ec and i-0b655d883a5af230d; reached MaxSize 6)
+  (the 4 -> 6 activity descriptions were read as 'Launching a new EC2 instance'; their alarm cause text was not captured in this snapshot)
+Current ASG: Desired=6 Min=2 Max=6 TotalInstances=6 InService=6 (all Healthy; 3 in ap-south-1a, 3 in ap-south-1b)
+Target group bazarbd-backend-tg: all 6 targets healthy. ALB /api/health -> {"status":"ok","database":"connected"}
+Alarms: ...AlarmHigh = OK (since 11:06:32 local); ...AlarmLow = OK (not yet in ALARM)
+ASG average CPU, 5-min datapoints (local time label as returned by CLI): 0.18, 54.9, 99.995, 66.7, 43.6, 1.99, 0.21
+Scale-in: NOT YET OBSERVED. No Terminating activity exists after the burn ended. The AlarmLow target-tracking alarm needs a sustained period of low CPU (with basic 5-minute monitoring this takes well over 15 minutes) and had not entered ALARM at the time of this snapshot.
+No instances were terminated or refreshed manually during this test.
+
+--- Bounded scale-in watch (approved window: 15 min), started 2026-12-11T11:18:49 local ---
+time | desired | inservice | total | AlarmLow | latest activity
+11:18:51 | desired=6 | inservice=6 | total=6 | AlarmLow=OK | System.Object[]
+11:19:49 | desired=6 | inservice=6 | total=6 | AlarmLow=OK | System.Object[]
+11:20:47 | desired=6 | inservice=6 | total=6 | AlarmLow=OK | System.Object[]
+
+=== FINAL RECORD (2026-12-11T11:21:52 local, UTC+6) - monitoring ended by decision; no further waiting ===
+Scale-out: SUCCESSFUL, 2 -> 3 -> 4 -> 6 (all three steps confirmed in ASG activity history with cause = AlarmHigh):
+  04:55:32Z desired 2 -> 3 | 04:56:32Z desired 3 -> 4 | 05:01:32Z desired 4 -> 6 (MaxSize reached)
+  Cause text, 4 -> 6: "a monitor alarm TargetTracking-BazarBD-Backend-ASG-AlarmHigh-408a5b9b-... in state ALARM triggered policy BazarBD-CPU-Target-Tracking changing the desired capacity from 4 to 6"
+Peak ASG average CPU (5-min datapoint): 99.995 %
+Final observed state: Desired=6, InService=6, TotalInstances=6; all 6 targets in bazarbd-backend-tg = healthy; AlarmLow = OK; AlarmHigh = OK
+SCALE-IN WAS NOT OBSERVED during this test. The workload had expired (verified via SSM at 11:17), CPU averaged ~0.2% from ~11:07, but no Terminating activity occurred before monitoring was stopped.
+Note: the load was a synthetic SSM busy-loop (2 workers/instance on the 2 original instances for <=18 min), not k6 traffic. It was heavier than needed: it drove the group to MaxSize.
+
+=== Earlier real scale-in event (2026-12-10, from ASG activity history; shown in screenshot task-5-asg-scaling-activity.png) ===
+  18:09:59Z "a user request explicitly set group desired capacity changing the desired capacity from 2 to 3"   (MANUAL scale-out, not load-driven)
+  18:15:18Z "a monitor alarm TargetTracking-BazarBD-Backend-ASG-AlarmLow-e90db09e-... in state ALARM triggered policy BazarBD-CPU-Target-Tracking changing the desired capacity from 3 to 2"  (AUTOMATIC scale-in by policy)
+This shows the AlarmLow -> scale-in path works, but it is NOT a scale-in that followed a load-driven scale-out.

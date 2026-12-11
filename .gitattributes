@@ -1,0 +1,4 @@
+# Keep Linux-executed scripts LF so CodeDeploy hooks and EC2 user-data never contain CRLF
+*.sh   text eol=lf
+*.yml  text eol=lf
+*.tf   text eol=lf

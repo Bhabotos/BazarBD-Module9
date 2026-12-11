@@ -1,0 +1,43 @@
+﻿{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CodeDeployAndPipeline",
+      "Effect": "Allow",
+      "Action": [
+        "codedeploy:*",
+        "codepipeline:*",
+        "codestar-connections:*",
+        "codeconnections:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ManageBazarBDRolesOnly",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole", "iam:DeleteRole", "iam:GetRole", "iam:UpdateAssumeRolePolicy",
+        "iam:PutRolePolicy", "iam:GetRolePolicy", "iam:DeleteRolePolicy",
+        "iam:AttachRolePolicy", "iam:DetachRolePolicy",
+        "iam:ListRolePolicies", "iam:ListAttachedRolePolicies", "iam:ListInstanceProfilesForRole",
+        "iam:TagRole", "iam:UntagRole", "iam:PassRole"
+      ],
+      "Resource": "arn:aws:iam::<ACCOUNT_ID>:role/BazarBD-*"
+    },
+    {
+      "Sid": "PipelineArtifactBucket",
+      "Effect": "Allow",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::bazarbd-pipeline-artifacts-<ACCOUNT_ID>-ap-south-1",
+        "arn:aws:s3:::bazarbd-pipeline-artifacts-<ACCOUNT_ID>-ap-south-1/*"
+      ]
+    },
+    {
+      "Sid": "ReadOnlyAuditHelpers",
+      "Effect": "Allow",
+      "Action": ["iam:ListRoles", "ssm:DescribeParameters"],
+      "Resource": "*"
+    }
+  ]
+}

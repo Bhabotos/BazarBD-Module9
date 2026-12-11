@@ -1,0 +1,32 @@
+Task 2 - Golden AMI verification (captured 2026-12-11T10:40:34)
+AMI:
+[
+    {
+        "ImageId": "ami-091252418b89d269b",
+        "Name": "BazarBD-Golden-AMI-v1",
+        "State": "available",
+        "Created": "2026-12-11T04:27:14.000Z",
+        "Snapshot": "snap-0f806e70ecee9c053"
+    }
+]
+
+Launch template latest:
+{
+    "Version": 5,
+    "ImageId": "ami-091252418b89d269b"
+}
+
+Test instance i-09e2d73d3290ff797 (launched from LT v5), on-instance checks:
+uptime: up 1 minute
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+v24.24.0
+aws-cli/2.43.7 Python/3.14.10 Linux/7.0.0-1021-aws exe/x86_64.ubuntu.24
+active
+active
+curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
+{"status":"ok","database":"connected"}
+BOOT COMPLETE
+{"status":"ok","database":"connected"}
+[]
+-rw-r----- 1 root bazarbd 189 Dec 11 04:40 /etc/bazarbd/backend.env
+
